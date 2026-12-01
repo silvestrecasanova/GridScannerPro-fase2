@@ -116,14 +116,20 @@ fun ScannerScreen() {
         Spacer(Modifier.height(8.dp))
         Text(message, color = Color(0xFFCBD5E1), fontSize = 12.sp)
         Spacer(Modifier.height(12.dp))
-        Text("MEJORES MERCADOS PARA GRID", color = Color.White, fontWeight = FontWeight.Bold)
         val best = rows.take(4)
-        if (best.isEmpty()) {
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Text("Pulsa ACTUALIZAR AHORA para escanear los 100 pares USDT de mayor volumen.", color = Color.LightGray)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.weight(1f)) {
+            item {
+                CapitalPlanner(rows) { sym, lo, hi ->
+                    val loV = fmtPrice(lo).toDouble(); val hiV = fmtPrice(hi).toDouble()
+                    watchSymbol = sym; watchLower = fmtPrice(lo); watchUpper = fmtPrice(hi)
+                    GridWatch.save(App.instance, sym, loV, hiV)
+                    watchMessage = "Vigilando $sym · $loV a $hiV"
+                }
             }
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.weight(1f)) {
+            item { Text("MEJORES MERCADOS PARA GRID", color = Color.White, fontWeight = FontWeight.Bold) }
+            if (best.isEmpty()) {
+                item { Text("Pulsa ACTUALIZAR AHORA para escanear los 100 pares USDT de mayor volumen.", color = Color.LightGray) }
+            } else {
                 items(best) { MarketCard(it) }
                 item { Spacer(Modifier.height(4.dp)); Text("RANKING COMPLETO", color = Color.White, fontWeight = FontWeight.Bold) }
                 items(rows.drop(4)) { MarketCard(it) }

@@ -24,6 +24,8 @@ Hecho:
   - Los 5 estados siguen tu especificación: **naranja = ruptura en confirmación**, **rojo = confirmada o rango no apto**; una tendencia fuerte en 4h impide "óptimo".
   - 36 pruebas de la referencia en Python y pruebas equivalentes en Kotlin generadas desde ella (4 escenarios completos de 1.600 velas).
 
+- **Planificador por capital** (`GridPlanner.kt`, `GridPlanUi.kt`): introduces tu capital en USDT y, para los mejores mercados, la app recomienda rango, número de grids (niveles geométricos), capital por orden, ganancia neta por ciclo tras comisiones, ganancia estimada por día en 3 escenarios y la pérdida latente si el precio cae al límite inferior. Botón **USAR EN VIGILANCIA** para copiar el rango. Las estimaciones son heurísticas sin calibrar (se validarán en el backtesting).
+
 Pendiente: economía del grid (comisiones, spread con profundidad de mercado, beneficio neto) y selección de los 4 mejores con motivos de descarte; control de límites de Binance; las 8 pantallas, alertas con enfriamiento y servicio en primer plano; backtesting con datos reales.
 
 **Importante:** los umbrales por defecto NO están calibrados con datos históricos reales (se ajustarán en la fase de backtesting). La puntuación no es una probabilidad de éxito.
