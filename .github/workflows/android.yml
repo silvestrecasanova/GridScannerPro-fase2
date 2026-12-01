@@ -1,0 +1,76 @@
+name: Build APK
+
+# Compila el proyecto, ejecuta las pruebas y publica el APK instalable como "artefacto" descargable.
+# Se ejecuta solo al subir cambios y también a mano (pestaña Actions -> Build APK -> Run workflow).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Localizar el proyecto Android
+        id: proj
+        run: |
+          SETTINGS=$(find . -name settings.gradle.kts -not -path "*/build/*" | head -n 1)
+          if [ -z "$SETTINGS" ]; then echo "No se encontro settings.gradle.kts"; exit 1; fi
+          echo "dir=$(dirname "$SETTINGS")" >> "$GITHUB_OUTPUT"
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pruebas de la referencia en Python
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          pip install pandas
+          python -m unittest discover -s reference -p "test_reference.py" -v
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar plataforma y herramientas de compilacion
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Pruebas unitarias en Kotlin
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Compilar el APK (debug)
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: gradle assembleDebug --stacktrace
+
+      - name: Guardar informe de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-de-pruebas
+          path: |
+            ${{ steps.proj.outputs.dir }}/app/build/reports/tests
+            ${{ steps.proj.outputs.dir }}/app/build/test-results
+          if-no-files-found: warn
+
+      - name: Guardar el APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GridScannerPro-debug-apk
+          path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
